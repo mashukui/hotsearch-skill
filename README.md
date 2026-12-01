@@ -10,6 +10,38 @@
 
 面向 Agent 的中文热搜榜 skill：抓取抖音、百度、头条实时热榜，可选微博（需要 WEIBO_COOKIE）。
 
+## 怎么用
+
+不需要记命令，直接对 Agent 说：
+
+- “今天有什么热搜？”
+- “抖音和百度的热搜对比一下”
+- “给我一份今天的热点简报”
+- “根据现在头条的热榜想几个选题”
+
+Agent 会自动调用这个 skill。也可以自己跑：
+
+~~~bash
+python scripts/hotsearch.py --platform all --limit 20 --format markdown
+~~~
+
+## 哪些 Agent 可以用
+
+原生支持 Agent Skills（能读取 SKILL.md、执行命令）：
+
+- Claude Code
+- DeepSeek Harness
+- WorkBuddy（支持 skills 的版本）
+- Codex（支持 skills 的版本）
+
+通用 coding agent（把本目录放进项目，按 SKILL.md 调用）：
+
+- Cursor、Windsurf、Cline、OpenHands、Aider、Continue 等
+
+使用前提：Python 3.10+、能执行 shell、能访问抖音/百度/头条；微博另需 WEIBO_COOKIE。
+
+不适合：只能聊天、不能执行命令的网页助手；只支持 MCP、不能跑脚本的 Agent（需要另包一层 MCP）。
+
 ## 安装
 
 ~~~bash

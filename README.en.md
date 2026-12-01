@@ -10,6 +10,38 @@
 
 Agent skill for fetching live Chinese hot-search lists from Douyin, Baidu, and Toutiao, with optional Weibo support.
 
+## How to use
+
+You do not need to memorize commands. Just ask the agent:
+
+- "What's trending today?"
+- "Compare Douyin and Baidu hot searches."
+- "Give me a hot-topic brief for today."
+- "Suggest some content ideas from Toutiao's current hot list."
+
+The agent will invoke this skill automatically. You can also run it yourself:
+
+~~~bash
+python scripts/hotsearch.py --platform all --limit 20 --format markdown
+~~~
+
+## Which agents can use it
+
+Native Agent Skills support (reads SKILL.md and runs commands):
+
+- Claude Code
+- DeepSeek Harness
+- WorkBuddy (skills-enabled versions)
+- Codex (skills-enabled versions)
+
+Generic coding agents (put this directory in the project and follow SKILL.md):
+
+- Cursor, Windsurf, Cline, OpenHands, Aider, Continue, etc.
+
+Requirements: Python 3.10+, shell access, and network access to Douyin/Baidu/Toutiao. Weibo also requires WEIBO_COOKIE.
+
+Not suitable for: chat-only web assistants that cannot run commands, or MCP-only agents that cannot run scripts (wrap the CLI in an MCP server first).
+
 ## Install
 
 ~~~bash
