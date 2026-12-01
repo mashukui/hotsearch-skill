@@ -1,0 +1,28 @@
+{
+  "data": {
+    "word_list": [
+      {
+        "word": "置顶话题",
+        "sentence_id": "100",
+        "hot_value": 0,
+        "label": 0
+      },
+      {
+        "position": 1,
+        "word": "话题一",
+        "sentence_id": "101",
+        "event_time": 1764560000,
+        "hot_value": 12345,
+        "label": 3
+      },
+      {
+        "position": 2,
+        "word": "话题二",
+        "sentence_id": "102",
+        "event_time": 1764563600,
+        "hot_value": "6,789",
+        "label": 8
+      }
+    ]
+  }
+}

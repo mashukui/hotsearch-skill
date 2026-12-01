@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "Title": "头条一",
+      "HotValue": "123456",
+      "Url": "https://www.toutiao.com/trending/123/?category_name=x&rank=",
+      "Label": "新",
+      "InterestCategory": [
+        "society",
+        "news"
+      ]
+    },
+    {
+      "Title": "头条二",
+      "HotValue": "7,890",
+      "Url": "https://www.toutiao.com/article/999",
+      "Label": "",
+      "InterestCategory": []
+    }
+  ]
+}
