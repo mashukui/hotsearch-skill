@@ -1,39 +1,43 @@
+<p align="center">
+  <a href="README.md">简体中文</a> | <a href="README.en.md">English</a>
+</p>
+
 # hotsearch
 
 [![tests](https://github.com/mashukui/hotsearch-skill/actions/workflows/test.yml/badge.svg)](https://github.com/mashukui/hotsearch-skill/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-Agent skill for fetching live Chinese hot-search lists from Douyin, Baidu, and Toutiao, with optional Weibo support.
+面向 Agent 的中文热搜榜 skill：抓取抖音、百度、头条实时热榜，可选微博（需要 WEIBO_COOKIE）。
 
-## Install
+## 安装
 
 ~~~bash
 python -m pip install -r requirements.txt
 ~~~
 
-Copy this directory into your agent's skills directory, or point the agent at SKILL.md.
+把整个目录放进 Agent 的 skills 目录，或让 Agent 直接读取 SKILL.md。
 
-## Usage
+## 使用
 
 ~~~bash
-# Required sources: douyin, baidu, toutiao
+# 三个必选源：抖音、百度、头条
 python scripts/hotsearch.py --platform all --limit 20 --format json
 
-# Specific sources
+# 指定平台
 python scripts/hotsearch.py --platform douyin,baidu,toutiao --limit 10
 
-# Markdown brief
+# Markdown 简报
 python scripts/hotsearch.py --platform all --limit 20 --format markdown
 
-# Optional Weibo source
+# 可选微博源
 export WEIBO_COOKIE="..."
 python scripts/hotsearch.py --platform all,weibo --limit 20
 ~~~
 
-## Output
+## 输出
 
-JSON by default; each provider has its own result object, so partial failures do not break the whole run.
+默认输出 JSON；每个平台独立返回结果，单个平台失败不会影响其他平台。
 
 ~~~json
 {
@@ -45,23 +49,24 @@ JSON by default; each provider has its own result object, so partial failures do
 }
 ~~~
 
-See references/output-schema.md.
+字段说明见 references/output-schema.md。
 
-## Development
+## 开发
 
 ~~~bash
 python -m unittest discover -s tests -v
 python scripts/hotsearch.py --platform douyin --limit 3
 ~~~
 
-Tests use fixtures and do not access the network. The CLI smoke test does access the live endpoints.
+单元测试使用 fixture，不访问网络；CLI smoke test 会访问线上接口。
 
-## Layout
+## 目录结构
 
 ~~~text
 hotsearch/
 ├── SKILL.md
 ├── README.md
+├── README.en.md
 ├── LICENSE
 ├── NOTICE.md
 ├── requirements.txt
@@ -72,19 +77,19 @@ hotsearch/
     └── fixtures/
 ~~~
 
-## Attribution
+## 上游归属
 
-Parsing behavior is adapted from the author's MIT-licensed repositories:
+解析逻辑参考了作者以下 MIT 开源仓库：
 
 - https://github.com/mashukui/douyin_hot
 - https://github.com/mashukui/baidu_hot
 - https://github.com/mashukui/toutiao_hot
 - https://github.com/mashukui/weibo_hot
 
-## Limitations
+## 限制
 
-These are public web endpoints, not official APIs. Structures can change without notice; the skill reports provider-level failures instead of hiding them. Respect platform terms and keep request rates reasonable.
+这些是公开网页接口，不是官方 API；结构可能变化。skill 会把单平台失败作为结果返回，不会隐藏。请遵守平台条款并控制请求频率。
 
 ## License
 
-MIT. See LICENSE.
+MIT，见 LICENSE。
