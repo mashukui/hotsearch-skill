@@ -1,0 +1,4 @@
+# dsh-hotsearch bundle patch: mount the host-only skill registrar.
+- insert:
+    - id: hotsearch
+      name: 'dsh-hotsearch'
