@@ -7,8 +7,6 @@
 [![tests](https://github.com/mashukui/hotsearch-skill/actions/workflows/test.yml/badge.svg)](https://github.com/mashukui/hotsearch-skill/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Node](https://img.shields.io/badge/Node-20%2B-339933)
-![DSH plugin](https://img.shields.io/badge/DSH-plugin-5B4CF0)
 
 面向 Agent 的中文热搜榜 skill：抓取抖音、百度、头条实时热榜，可选微博（需要 WEIBO_COOKIE）。
 
@@ -27,24 +25,12 @@ Agent 会自动调用这个 skill。也可以自己跑：
 python scripts/hotsearch.py --platform all --limit 20 --format markdown
 ~~~
 
-## DeepSeek Harness 插件安装
-
-如果你用 DeepSeek Harness，可以直接把本仓库作为插件安装：
-
-~~~bash
-dsh plugin --profile web add github:mashukui/hotsearch-skill
-~~~
-
-安装后重启 DSH Web 并刷新页面，hotsearch 会出现在 skill 目录里。插件只负责注册 skill，抓取仍由 Python 脚本执行，所以仍需 Python 3.10+ 和 requests。
-
-> 已经用 skills 目录安装过 hotsearch 的，不要再装插件，避免同名来源冲突。
-
 ## 哪些 Agent 可以用
 
 原生支持 Agent Skills（能读取 SKILL.md、执行命令）：
 
 - Claude Code
-- DeepSeek Harness（可用 skills 目录，或安装本仓库插件）
+- DeepSeek Harness
 - WorkBuddy（支持 skills 的版本）
 - Codex（支持 skills 的版本）
 
@@ -56,7 +42,7 @@ dsh plugin --profile web add github:mashukui/hotsearch-skill
 
 不适合：只能聊天、不能执行命令的网页助手；只支持 MCP、不能跑脚本的 Agent（需要另包一层 MCP）。
 
-## Skill 安装（通用）
+## 安装
 
 ~~~bash
 python -m pip install -r requirements.txt
@@ -101,8 +87,6 @@ python scripts/hotsearch.py --platform all,weibo --limit 20
 
 ~~~bash
 python -m unittest discover -s tests -v
-node --check lib/index.js
-npm test
 python scripts/hotsearch.py --platform douyin --limit 3
 ~~~
 
@@ -115,10 +99,6 @@ hotsearch/
 ├── SKILL.md
 ├── README.md
 ├── README.en.md
-├── package.json
-├── cordis.patch.yml
-├── lib/index.js
-├── test/plugin.test.mjs
 ├── LICENSE
 ├── NOTICE.md
 ├── requirements.txt

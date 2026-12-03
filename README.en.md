@@ -7,8 +7,6 @@
 [![tests](https://github.com/mashukui/hotsearch-skill/actions/workflows/test.yml/badge.svg)](https://github.com/mashukui/hotsearch-skill/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Node](https://img.shields.io/badge/Node-20%2B-339933)
-![DSH plugin](https://img.shields.io/badge/DSH-plugin-5B4CF0)
 
 Agent skill for fetching live Chinese hot-search lists from Douyin, Baidu, and Toutiao, with optional Weibo support.
 
@@ -27,24 +25,12 @@ The agent will invoke this skill automatically. You can also run it yourself:
 python scripts/hotsearch.py --platform all --limit 20 --format markdown
 ~~~
 
-## DeepSeek Harness plugin install
-
-If you use DeepSeek Harness, install this repository as a plugin:
-
-~~~bash
-dsh plugin --profile web add github:mashukui/hotsearch-skill
-~~~
-
-Restart DSH Web and refresh the page; hotsearch will appear in the skill catalog. The plugin only registers the skill. Fetching still runs through the Python script, so Python 3.10+ and requests are required.
-
-> If hotsearch is already installed under a skills directory, do not install the plugin too; avoid duplicate skill names.
-
 ## Which agents can use it
 
 Native Agent Skills support (reads SKILL.md and runs commands):
 
 - Claude Code
-- DeepSeek Harness (skills directory or this repository as a plugin)
+- DeepSeek Harness
 - WorkBuddy (skills-enabled versions)
 - Codex (skills-enabled versions)
 
@@ -56,7 +42,7 @@ Requirements: Python 3.10+, shell access, and network access to Douyin/Baidu/Tou
 
 Not suitable for: chat-only web assistants that cannot run commands, or MCP-only agents that cannot run scripts (wrap the CLI in an MCP server first).
 
-## Skill install (generic)
+## Install
 
 ~~~bash
 python -m pip install -r requirements.txt
@@ -101,8 +87,6 @@ See references/output-schema.md.
 
 ~~~bash
 python -m unittest discover -s tests -v
-node --check lib/index.js
-npm test
 python scripts/hotsearch.py --platform douyin --limit 3
 ~~~
 
@@ -115,10 +99,6 @@ hotsearch/
 ├── SKILL.md
 ├── README.md
 ├── README.en.md
-├── package.json
-├── cordis.patch.yml
-├── lib/index.js
-├── test/plugin.test.mjs
 ├── LICENSE
 ├── NOTICE.md
 ├── requirements.txt
