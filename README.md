@@ -122,6 +122,7 @@ hotsearch/
 - https://github.com/mashukui/baidu_hot
 - https://github.com/mashukui/toutiao_hot
 - https://github.com/mashukui/weibo_hot
+- https://github.com/mashukui/zhihu_hot
 
 ## 限制
 
@@ -129,4 +130,4 @@ hotsearch/
 
 ## License
 
-MIT，见 LICENSE。
+本项目采用 [MIT License](LICENSE) 开源。
