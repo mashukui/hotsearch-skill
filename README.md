@@ -8,7 +8,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-面向 Agent 的中文热搜榜 skill：抓取抖音、百度、头条实时热榜，可选微博（需要 WEIBO_COOKIE）。
+面向 Agent 的中文热搜榜 skill：抓取抖音、百度、头条实时热榜，可选知乎 / 微博（需要登录凭据）。
 
 ## 怎么用
 
@@ -38,7 +38,7 @@ python scripts/hotsearch.py --platform all --limit 20 --format markdown
 
 - Cursor、Windsurf、Cline、OpenHands、Aider、Continue 等
 
-使用前提：Python 3.10+、能执行 shell、能访问抖音/百度/头条；微博另需 WEIBO_COOKIE。
+使用前提：Python 3.10+、能执行 shell、能访问抖音/百度/头条；知乎另需 ZHIHU_COOKIE + ZHIHU_X_ZSE_96，微博另需 WEIBO_COOKIE。
 
 不适合：只能聊天、不能执行命令的网页助手；只支持 MCP、不能跑脚本的 Agent（需要另包一层 MCP）。
 
@@ -61,6 +61,11 @@ python scripts/hotsearch.py --platform douyin,baidu,toutiao --limit 10
 
 # Markdown 简报
 python scripts/hotsearch.py --platform all --limit 20 --format markdown
+
+# 可选知乎源（需要 ZHIHU_COOKIE + ZHIHU_X_ZSE_96）
+export ZHIHU_COOKIE="..."
+export ZHIHU_X_ZSE_96="..."
+python scripts/hotsearch.py --platform all,zhihu --limit 20
 
 # 可选微博源
 export WEIBO_COOKIE="..."

@@ -116,14 +116,52 @@ class WeiboTests(unittest.TestCase):
         self.assertIn("WEIBO_COOKIE", str(ctx.exception))
 
 
+class ZhihuTests(unittest.TestCase):
+    def test_parse_items(self):
+        data = json.loads(fixture("zhihu.json").read_text(encoding="utf-8"))
+        items = hotsearch.parse_zhihu(data, limit=10)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["rank"], 1)
+        self.assertEqual(items[0]["hot"], 21070000)
+        self.assertEqual(items[0]["hot_text"], "2107 万热度")
+        self.assertEqual(items[0]["answer_count"], 600)
+        self.assertEqual(items[0]["summary"], "摘要一")
+        self.assertEqual(items[1]["hot"], 120000000)
+        self.assertEqual(items[1]["answer_count"], 188)
+        self.assertEqual(items[1]["url"], "https://www.zhihu.com/question/2")
+
+    def test_limit(self):
+        data = json.loads(fixture("zhihu.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(hotsearch.parse_zhihu(data, limit=1)), 1)
+
+    def test_missing_data(self):
+        with self.assertRaises(hotsearch.ProviderError):
+            hotsearch.parse_zhihu({"data": None})
+
+    def test_credentials_required(self):
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(hotsearch.ProviderError) as ctx:
+                hotsearch.fetch_zhihu(limit=1)
+        message = str(ctx.exception)
+        self.assertIn("ZHIHU_COOKIE", message)
+        self.assertIn("ZHIHU_X_ZSE_96", message)
+
 class CliTests(unittest.TestCase):
     def test_parse_platforms_all(self):
         self.assertEqual(hotsearch.parse_platforms("all"), ["douyin", "baidu", "toutiao"])
+
+
 
     def test_parse_platforms_explicit_weibo(self):
         self.assertEqual(
             hotsearch.parse_platforms("all,weibo"),
             ["douyin", "baidu", "toutiao", "weibo"],
+        )
+
+    def test_parse_platforms_explicit_zhihu(self):
+        self.assertEqual(
+            hotsearch.parse_platforms("all,zhihu"),
+            ["douyin", "baidu", "toutiao", "zhihu"],
         )
 
     def test_parse_platforms_rejects_unknown(self):

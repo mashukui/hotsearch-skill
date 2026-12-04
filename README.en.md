@@ -8,7 +8,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-Agent skill for fetching live Chinese hot-search lists from Douyin, Baidu, and Toutiao, with optional Weibo support.
+Agent skill for fetching live Chinese hot-search lists from Douyin, Baidu, and Toutiao, with optional Zhihu or Weibo support.
 
 ## How to use
 
@@ -38,7 +38,7 @@ Generic coding agents (put this directory in the project and follow SKILL.md):
 
 - Cursor, Windsurf, Cline, OpenHands, Aider, Continue, etc.
 
-Requirements: Python 3.10+, shell access, and network access to Douyin/Baidu/Toutiao. Weibo also requires WEIBO_COOKIE.
+Requirements: Python 3.10+, shell access, and network access to Douyin/Baidu/Toutiao. Zhihu requires ZHIHU_COOKIE + ZHIHU_X_ZSE_96; Weibo requires WEIBO_COOKIE.
 
 Not suitable for: chat-only web assistants that cannot run commands, or MCP-only agents that cannot run scripts (wrap the CLI in an MCP server first).
 
@@ -61,6 +61,11 @@ python scripts/hotsearch.py --platform douyin,baidu,toutiao --limit 10
 
 # Markdown brief
 python scripts/hotsearch.py --platform all --limit 20 --format markdown
+
+# Optional Zhihu source (ZHIHU_COOKIE + ZHIHU_X_ZSE_96)
+export ZHIHU_COOKIE="..."
+export ZHIHU_X_ZSE_96="..."
+python scripts/hotsearch.py --platform all,zhihu --limit 20
 
 # Optional Weibo source
 export WEIBO_COOKIE="..."

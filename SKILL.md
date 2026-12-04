@@ -1,20 +1,21 @@
 ---
 name: hotsearch
-description: Fetch current Chinese hot-search lists from Douyin, Baidu, and Toutiao, with optional Weibo support via WEIBO_COOKIE. Use when the user asks for today's trending topics, cross-platform hot lists, trend briefs, or content ideas based on live rankings.
+description: Fetch current Chinese hot-search lists from Douyin, Baidu, Toutiao, and Zhihu, with optional Weibo support via WEIBO_COOKIE. Use when the user asks for today's trending topics, cross-platform hot lists, trend briefs, or content ideas based on live rankings.
 license: MIT
 ---
 
 # Hot Search
 
-Fetch live hot-search rankings from three Chinese platforms without cookies, and optionally from Weibo with a user-provided cookie.
+Fetch live hot-search rankings from three Chinese platforms without cookies, and optionally from Zhihu or Weibo with user-provided credentials.
 
 ## When to use
 
 Use this skill when the user asks for:
 
-- 今天/现在的抖音、百度、头条热搜
+- 今天/现在的抖音、百度、头条、知乎热搜
 - 跨平台热点对比或热搜简报
 - 基于实时热榜的选题、内容灵感、舆情初步观察
+- “知乎热搜”且用户能提供 ZHIHU_COOKIE / ZHIHU_X_ZSE_96
 - “微博热搜”且用户能提供 WEIBO_COOKIE
 
 Do not use it for historical trends, full-text search, comment collection, or bulk data extraction.
@@ -24,7 +25,7 @@ Do not use it for historical trends, full-text search, comment collection, or bu
 - Python 3.10+
 - requests (python -m pip install -r requirements.txt)
 
-No API key is required for Douyin, Baidu, or Toutiao.
+No API key is required for Douyin, Baidu, or Toutiao. Zhihu requires ZHIHU_COOKIE and ZHIHU_X_ZSE_96; Weibo requires WEIBO_COOKIE.
 
 ## Quick start
 
@@ -42,6 +43,9 @@ python scripts/hotsearch.py --platform all --limit 20 --format markdown
 
 # 写入文件
 python scripts/hotsearch.py --platform all --limit 20 --output hotsearch.json
+
+# 可选知乎源（需要 ZHIHU_COOKIE + ZHIHU_X_ZSE_96）
+python scripts/hotsearch.py --platform all,zhihu --limit 20
 ~~~
 
 ## Platforms
@@ -51,11 +55,16 @@ python scripts/hotsearch.py --platform all --limit 20 --output hotsearch.json
 | douyin | No | Douyin PC hot board; includes rank, hot value, publish time, label |
 | baidu | No | Baidu realtime hot board; hot value is often absent |
 | toutiao | No | Toutiao hot board; 50 items |
+| zhihu | Yes | Requires ZHIHU_COOKIE + ZHIHU_X_ZSE_96; optional, not part of all |
 | weibo | Yes | Requires WEIBO_COOKIE; optional, not part of all |
 
---platform all means **douyin, baidu, toutiao**. To include Weibo, pass it explicitly:
+--platform all means **douyin, baidu, toutiao**. To include Zhihu or Weibo, pass it explicitly:
 
 ~~~bash
+export ZHIHU_COOKIE="..."
+export ZHIHU_X_ZSE_96="..."
+python scripts/hotsearch.py --platform all,zhihu --limit 20
+
 export WEIBO_COOKIE="..."
 python scripts/hotsearch.py --platform all,weibo --limit 20
 ~~~
@@ -106,6 +115,8 @@ See references/output-schema.md for field semantics.
 Common errors:
 
 - 未设置 WEIBO_COOKIE 环境变量 — Weibo requested without a cookie.
+- 未设置 ZHIHU_COOKIE / ZHIHU_X_ZSE_96 环境变量 — Zhihu requested without credentials.
+- 知乎返回 401 — Zhihu cookie or x-zse-96 expired.
 - HTTP 4xx/5xx — endpoint blocked or changed.
 - 接口返回的不是有效 JSON / 未解析到热搜条目 — page or API structure changed.
 - 网络请求失败：Timeout — retry with --retries or later.

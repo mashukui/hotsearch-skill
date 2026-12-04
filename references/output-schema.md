@@ -14,7 +14,7 @@ Default output is a JSON object. Markdown output is a human-readable rendering o
 
 | Field | Type | Meaning |
 |---|---|---|
-| platform | string | douyin, baidu, toutiao, or weibo |
+| platform | string | douyin, baidu, toutiao, zhihu, or weibo |
 | ok | boolean | Whether this provider returned at least one item |
 | count | integer | Present when ok is true; number of items |
 | items | object[] | Present when ok is true |
@@ -31,6 +31,9 @@ Default output is a JSON object. Markdown output is a human-readable rendering o
 | tags | string[] | Labels such as 新, 热, 首发, 独家, or platform category codes |
 | published_at | string or null | ISO 8601 time in Asia/Shanghai when available |
 | is_top | boolean | True for pinned/top items with no rank |
+| hot_text | string or null | Raw heat text when provided (Zhihu, e.g. 2107 万热度) |
+| answer_count | integer or null | Answer count (Zhihu only) |
+| summary | string or null | Topic summary/excerpt (Zhihu only) |
 
 ## Ordering
 
@@ -43,7 +46,12 @@ Items keep the platform's own order. Do not re-rank or sort unless the user asks
 - Douyin: about 51 entries.
 - Baidu: about 51 entries.
 - Toutiao: 50 entries.
+- Zhihu: 50 entries.
 - Weibo: about 50 entries.
+
+## Platform selection
+
+`--platform all` means douyin, baidu, and toutiao only. Zhihu and Weibo are optional and must be requested explicitly, because both require credentials.
 
 ## Exit codes
 
@@ -59,6 +67,14 @@ Items keep the platform's own order. Do not re-rank or sort unless the user asks
   "platform": "weibo",
   "ok": false,
   "error": "未设置 WEIBO_COOKIE 环境变量"
+}
+~~~
+
+~~~json
+{
+  "platform": "zhihu",
+  "ok": false,
+  "error": "未设置 ZHIHU_COOKIE / ZHIHU_X_ZSE_96 环境变量"
 }
 ~~~
 

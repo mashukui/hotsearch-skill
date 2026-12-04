@@ -26,13 +26,14 @@ import requests
 
 CST = timezone(timedelta(hours=8))
 REQUIRED_PLATFORMS = ["douyin", "baidu", "toutiao"]
-OPTIONAL_PLATFORMS = ["weibo"]
+OPTIONAL_PLATFORMS = ["zhihu", "weibo"]
 ALL_PLATFORMS = REQUIRED_PLATFORMS + OPTIONAL_PLATFORMS
 
 PLATFORM_LABELS = {
     "douyin": "抖音",
     "baidu": "百度",
     "toutiao": "今日头条",
+    "zhihu": "知乎",
     "weibo": "微博",
 }
 
@@ -48,6 +49,7 @@ DOUYIN_URL = (
 
 BAIDU_URL = "https://top.baidu.com/api/board?platform=wise&tab=realtime"
 TOUTIAO_URL = "https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc"
+ZHIHU_URL = "https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total?limit=50&desktop=true"
 WEIBO_URL = "https://s.weibo.com/top/summary?cate=realtimehot"
 
 DOUYIN_HEADERS = {
@@ -79,6 +81,24 @@ TOUTIAO_HEADERS = {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
         "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15"
     ),
+}
+
+ZHIHU_HEADERS = {
+    "Accept": "*/*",
+    "Accept-Language": "zh-CN,zh-Hans;q=0.9",
+    "Accept-Encoding": "gzip, deflate",
+    "Host": "www.zhihu.com",
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15"
+    ),
+    "Referer": "https://www.zhihu.com/hot",
+    "Connection": "keep-alive",
+    "x-ab-pb": "CgQnB/gMEgIAAA==",
+    "x-requested-with": "fetch",
+    "x-zst-81": "3_2.0aR_sn77yn6O92wOB8hPZn490EXtucRFqwHNMUrL8YunpELY0w6SmDggMgBgPD4S1hCS974e1DrNPAQLYlUefii_qr6kxELt0M4PGDwN8gGcYAupMWufIoLVqr4gxrRPOI0cY7HL8qun9g93mFukyigcmebS_FwOYPRP0E4rZUrN9DDom3hnynAUMnAVPF_PhaueTF8Lme9gKSq3_BBOG1UVmggHYFJefYqeYfhO_rTgBSMSMpGYLwqcGYDVfXUSTVHefr_xmBq399qX0jCgKNcr_cCSmi9xYvhoLeXx18qCYEw3Of0NLwuc8TUOpS8tMdCcGuCo8kCp_pbLf6hgO_JVKXwFY2JOLG7VCSXxYqrSBICL_5GxmOg_z6XVxqBLfMvxqYDuf3DOf6GLGhDHCbRxO0qLpTDXfbvxCSAH0BhCmJ4NmRBY8rJwB6MS124SqKuo_ywS8ACtBfqwC8XC9QA3KxCepuuCYXhLyWgNCuwYs",
+    "x-zse-93": "101_3_3.0",
+    "x-api-version": "3.0.76",
 }
 
 WEIBO_HEADERS = {
@@ -294,6 +314,62 @@ def parse_toutiao(data: dict[str, Any], limit: int = 20) -> list[dict[str, Any]]
     return items
 
 
+def _zhihu_hot_value(text: Any) -> int | None:
+    match = re.search(r"([\d.]+)\s*(万|亿)?", str(text or ""))
+    if not match:
+        return None
+    try:
+        value = float(match.group(1))
+    except ValueError:
+        return None
+    unit = match.group(2)
+    if unit == "万":
+        value *= 10_000
+    elif unit == "亿":
+        value *= 100_000_000
+    return int(value)
+
+
+def parse_zhihu(data: dict[str, Any], limit: int = 20) -> list[dict[str, Any]]:
+    rows = data.get("data")
+    if not isinstance(rows, list):
+        raise ProviderError("知乎返回缺少 data 列表")
+    items: list[dict[str, Any]] = []
+    for index, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            continue
+        target = row.get("target") or {}
+        if not isinstance(target, dict):
+            continue
+        title = str((target.get("title_area") or {}).get("text") or "").strip()
+        if not title:
+            continue
+        excerpt = str((target.get("excerpt_area") or {}).get("text") or "").strip()
+        link = str((target.get("link") or {}).get("url") or "").strip()
+        if link.startswith("/"):
+            link = "https://www.zhihu.com" + link
+        metrics = str((target.get("metrics_area") or {}).get("text") or "").strip()
+        feed_specific = row.get("feed_specific")
+        answer_count = _to_int(feed_specific.get("answer_count")) if isinstance(feed_specific, dict) else None
+        items.append(
+            {
+                "rank": index,
+                "title": title,
+                "hot": _zhihu_hot_value(metrics),
+                "hot_text": metrics or None,
+                "url": link,
+                "tags": [],
+                "published_at": None,
+                "is_top": False,
+                "answer_count": answer_count,
+                "summary": excerpt or None,
+            }
+        )
+        if len(items) >= limit:
+            break
+    return items
+
+
 def _strip_tags(value: str) -> str:
     text = re.sub(r"<[^>]+>", "", value)
     return re.sub(r"\s+", " ", unescape(text)).strip()
@@ -367,6 +443,30 @@ def fetch_toutiao(limit: int = 20, timeout: float = 15.0, retries: int = 1) -> l
     return parse_toutiao(_http_get_json(TOUTIAO_URL, TOUTIAO_HEADERS, timeout, retries), limit)
 
 
+def fetch_zhihu(limit: int = 20, timeout: float = 15.0, retries: int = 1) -> list[dict[str, Any]]:
+    cookie = os.environ.get("ZHIHU_COOKIE", "").strip()
+    zse96 = os.environ.get("ZHIHU_X_ZSE_96", "").strip()
+    missing = [name for name, value in (("ZHIHU_COOKIE", cookie), ("ZHIHU_X_ZSE_96", zse96)) if not value]
+    if missing:
+        raise ProviderError("未设置 " + " / ".join(missing) + " 环境变量")
+    headers = dict(ZHIHU_HEADERS)
+    headers["Cookie"] = cookie
+    headers["x-zse-96"] = zse96
+    try:
+        response = _http_get(ZHIHU_URL, headers, timeout, retries)
+    except ProviderError as exc:
+        if str(exc) == "HTTP 401":
+            raise ProviderError("知乎返回 401，请更新 ZHIHU_COOKIE / ZHIHU_X_ZSE_96") from exc
+        raise
+    try:
+        data = response.json()
+    except ValueError as exc:
+        raise ProviderError("知乎返回的不是有效 JSON") from exc
+    if not isinstance(data, dict):
+        raise ProviderError("知乎返回结构不是对象")
+    return parse_zhihu(data, limit)
+
+
 def fetch_weibo(limit: int = 20, timeout: float = 15.0, retries: int = 1) -> list[dict[str, Any]]:
     cookie = os.environ.get("WEIBO_COOKIE", "").strip()
     if not cookie:
@@ -381,6 +481,7 @@ FETCHERS = {
     "douyin": fetch_douyin,
     "baidu": fetch_baidu,
     "toutiao": fetch_toutiao,
+    "zhihu": fetch_zhihu,
     "weibo": fetch_weibo,
 }
 
@@ -458,13 +559,13 @@ def render_markdown(payload: dict[str, Any]) -> str:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hotsearch",
-        description="抓取抖音、百度、头条热榜；微博为可选源（需要 WEIBO_COOKIE）。",
+        description="抓取抖音、百度、头条热榜；知乎 / 微博为可选鉴权源。",
     )
     parser.add_argument(
         "--platform",
         type=parse_platforms,
         default=REQUIRED_PLATFORMS,
-        help="平台：douyin,baidu,toutiao,weibo,all（all=三个必选源；微博需显式指定）",
+        help="平台：douyin,baidu,toutiao,zhihu,weibo,all（all=三个免鉴权源；知乎/微博需显式指定）",
     )
     parser.add_argument("--limit", type=_positive_int, default=20, help="每个平台条数，1-50，默认 20")
     parser.add_argument("--format", choices=["json", "markdown"], default="json", help="输出格式")

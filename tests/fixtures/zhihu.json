@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "target": {
+        "title_area": {
+          "text": "问题一"
+        },
+        "excerpt_area": {
+          "text": "摘要一"
+        },
+        "link": {
+          "url": "https://www.zhihu.com/question/1"
+        },
+        "metrics_area": {
+          "text": "2107 万热度"
+        }
+      },
+      "feed_specific": {
+        "answer_count": 600
+      }
+    },
+    {
+      "target": {
+        "title_area": {
+          "text": "问题二"
+        },
+        "excerpt_area": {
+          "text": "摘要二"
+        },
+        "link": {
+          "url": "/question/2"
+        },
+        "metrics_area": {
+          "text": "1.2 亿热度"
+        }
+      },
+      "feed_specific": {
+        "answer_count": "188"
+      }
+    }
+  ]
+}
